@@ -305,5 +305,14 @@ public class UsuarioServiceImpl implements UsuarioService {
         );
     }
 
+    @Transactional
+    @Override
+    public void reactivar(Long id) {
+        Usuario usuario = usuarioRepository.buscarUsuarioPorId(id)
+            .orElseThrow(() -> new UsuarioNoEncontradoException("Usuario no encontrado"));
+
+        usuario.setIsActive(true);
+    }
+
 }
 

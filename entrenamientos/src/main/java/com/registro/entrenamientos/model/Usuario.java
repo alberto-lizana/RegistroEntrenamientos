@@ -8,6 +8,8 @@ import com.registro.entrenamientos.enums.SexoEnum;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import org.hibernate.annotations.DynamicUpdate;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -26,13 +28,14 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "usuario")
-@NoArgsConstructor(access=AccessLevel.PROTECTED)
+@DynamicUpdate
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Getter
 @Setter
 @Builder
 public class Usuario {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -58,9 +61,9 @@ public class Usuario {
     @Column(nullable = false)
     private String password;
 
-    @Column (nullable = false)
+    @Column(nullable = false)
     private Boolean isActive;
-    
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private RolEnum rol;
@@ -72,7 +75,7 @@ public class Usuario {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private SexoEnum sexo;
-    
+
     @PrePersist
     public void prePersist() {
         fechaCreacion = LocalDateTime.now();

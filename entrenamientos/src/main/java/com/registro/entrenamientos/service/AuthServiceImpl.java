@@ -125,30 +125,27 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public void restablecerPassword(RestablecerPasswordRequestDto request) {
 
-        log.info("Se inicia el proceso para restablecer la contraseña"); 
-        PasswordResetToken resetToken = passwordResetTokenRepository.encontrarPorToken(request.codigo())
-            .orElseThrow(() -> {
-                log.warn("Código de restablecimiento erróneo o inválido");     
-                return new CodigoInvalidoException("Código erróneo o inválido");
-            });
+        log.info("Se inicia el proceso para restablecer la contraseña");
 
-        if (resetToken.getExpiracion().isBefore(LocalDateTime.now())) {
-            log.warn("Código de restablecimiento esta expirado"); 
-            throw new CodigoExpiradoException("El código ha expirado genera uno nuevo");
+        Usuario usuario = usuarioRepository.buscarUsuarioPorEmail(request.email())
+            .orElseThrow(() -> new CodigoInvalidoException("Código erróneo o inválido"));
+
+        PasswordResetToken resetToken = passwordResetTokenRepository
+            .encontrarCodigoPorIdUsuario(usuario.getId())
+            .orElseThrow(() -> new CodigoInvalidoException("Código erróneo o inválido"));
+
+        if (!resetToken.getToken().equals(request.codigo())) {
+            throw new CodigoInvalidoException("Código erróneo o inválido");
         }
 
-        Usuario usuario = resetToken.getUsuario();
+        LocalDateTime ahora = LocalDateTime.now();
+        log.info("DEBUG ahora={} expiracion={}", ahora, resetToken.getExpiracion());
 
-        if (!usuario.getEmail().equals(request.email())) {
-            log.warn("Código de restablecimiento no pertenece al usuario"); 
-            throw new CodigoInvalidoException("El código no corresponde al usuario");
+        if (resetToken.getExpiracion().isBefore(ahora)) {
+            throw new CodigoExpiradoException("El código ha expirado, genera uno nuevo");
         }
 
         usuario.setPassword(passwordEncoder.encode(request.nuevaPassword()));
-
-        log.info("Proceso de restablecimiento de contraseña finalziado con éxito se procede a borrar el token de restablecimiento");
-        usuarioRepository.save(usuario);
-
         passwordResetTokenRepository.delete(resetToken);
     }
 }

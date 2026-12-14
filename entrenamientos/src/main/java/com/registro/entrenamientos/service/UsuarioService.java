@@ -45,4 +45,6 @@ public interface UsuarioService {
     void borradoLogico(Long id);
 
     void borradoFisico(Long id);
+
+    void reactivar(Long id);
 }

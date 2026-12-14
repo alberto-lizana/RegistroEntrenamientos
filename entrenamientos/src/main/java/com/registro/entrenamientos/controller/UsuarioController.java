@@ -132,6 +132,12 @@ public class UsuarioController {
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
+    @PatchMapping("/admin/reactivar/{id}")
+    public ResponseEntity<Void> reactivar(@PathVariable Long id) {
+        usuarioService.reactivar(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/borrado-fisico/{id}")
     public ResponseEntity<Void> borradoFisico(@PathVariable Long id){
         log.info("Solicitud recibida para borrar un usuario de forma física");
