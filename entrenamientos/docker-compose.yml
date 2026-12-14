@@ -1,8 +1,6 @@
 services:
   backend:
-    build:
-      context: .
-      dockerfile: dockerfile
+    image: regymstro-backend:latest
     container_name: backend-regymstro
     ports:
       - "8080:8080"
@@ -11,13 +9,11 @@ services:
     environment:
       DB_URL: "jdbc:oracle:thin:@regymstro_high?TNS_ADMIN=/app/wallet"
     volumes:
-      - "D:/Wallet_Regymstro:/app/wallet:ro"
+      - "${ORACLE_WALLET_PATH}:/app/wallet:ro"
     restart: unless-stopped
 
   frontend:
-    build:
-      context: ../../../regymstroFrontEnd/regymstro-front-end/regymsdtro-front-end
-      dockerfile: dockerfile
+    image: regymstro-frontend:latest
     container_name: frontend-regymstro
     ports:
       - "4200:80"
